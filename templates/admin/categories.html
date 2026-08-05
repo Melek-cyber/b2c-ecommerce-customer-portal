@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Kategori Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <a
+            class="text-decoration-none"
+            href="{{ url_for('admin.dashboard') }}"
+        >
+            ← Admin paneline dön
+        </a>
+
+        <h1 class="fw-bold mt-3">Kategori Yönetimi</h1>
+
+        <p class="text-secondary">
+            Ürün kataloğunda kullanılacak kategorileri oluşturun.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        Yeni Kategori
+                    </h2>
+
+                    <form method="POST">
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div class="mb-3">
+                            <label class="form-label" for="name">
+                                Kategori adı
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="name"
+                                name="name"
+                                type="text"
+                                maxlength="80"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="description">
+                                Açıklama
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="description"
+                                name="description"
+                                rows="4"
+                                maxlength="500"
+                            ></textarea>
+                        </div>
+
+                        <button class="btn btn-primary w-100" type="submit">
+                            Kategori Oluştur
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        Kategoriler
+                    </h2>
+
+                    {% if categories %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Kategori</th>
+                                        <th>Ürün Sayısı</th>
+                                        <th>Durum</th>
+                                        <th class="text-end">İşlem</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for category in categories %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ category.name }}</strong>
+
+                                                <div class="small text-secondary">
+                                                    {{ category.description or "Açıklama yok" }}
+                                                </div>
+                                            </td>
+
+                                            <td>{{ category.products|length }}</td>
+
+                                            <td>
+                                                {% if category.is_active %}
+                                                    <span class="badge text-bg-success">
+                                                        Aktif
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge text-bg-secondary">
+                                                        Pasif
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td class="text-end">
+                                                <div class="d-inline-flex gap-2">
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ url_for('admin.toggle_category', category_id=category.id) }}"
+                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="{{ csrf_token() }}"
+                                                        >
+
+                                                        <button
+                                                            class="btn btn-outline-warning btn-sm"
+                                                            type="submit"
+                                                        >
+                                                            Durum Değiştir
+                                                        </button>
+                                                    </form>
+
+                                                    <form
+                                                        method="POST"
+                                                        action="{{ url_for('admin.delete_category', category_id=category.id) }}"
+                                                        onsubmit="return confirm('Kategori silinsin mi?')"
+                                                    >
+                                                        <input
+                                                            type="hidden"
+                                                            name="csrf_token"
+                                                            value="{{ csrf_token() }}"
+                                                        >
+
+                                                        <button
+                                                            class="btn btn-outline-danger btn-sm"
+                                                            type="submit"
+                                                        >
+                                                            Sil
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-secondary mb-0">
+                            Henüz kategori oluşturulmadı.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

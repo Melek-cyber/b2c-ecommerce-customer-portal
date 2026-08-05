@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Sistem Hatası - NovaShop{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center py-5">
+            <div class="display-1 fw-bold text-danger">
+                500
+            </div>
+
+            <div class="fs-1 mb-3">
+                ⚙️
+            </div>
+
+            <h1 class="fw-bold">
+                Beklenmeyen bir hata oluştu
+            </h1>
+
+            <p class="text-secondary mx-auto mb-4" style="max-width: 600px;">
+                İşleminiz sırasında sistemsel bir sorun meydana geldi.
+                Ana sayfaya dönerek işleminizi yeniden deneyebilirsiniz.
+            </p>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a
+                    class="btn btn-primary"
+                    href="{{ url_for('home') }}"
+                >
+                    Ana Sayfaya Dön
+                </a>
+
+                <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="window.location.reload()"
+                >
+                    Tekrar Dene
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

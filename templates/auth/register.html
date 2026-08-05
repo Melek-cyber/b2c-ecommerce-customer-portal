@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Kayıt Ol{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Yeni hesap oluşturun</h1>
+
+        <p class="text-secondary">
+            Ürünleri keşfetmek ve sipariş vermek için kayıt olun.
+        </p>
+
+        <form method="POST">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="mb-3">
+                <label class="form-label" for="full_name">
+                    Ad soyad
+                </label>
+
+                <input
+                    class="form-control form-control-lg"
+                    id="full_name"
+                    name="full_name"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="email">
+                    E-posta
+                </label>
+
+                <input
+                    class="form-control form-control-lg"
+                    id="email"
+                    name="email"
+                    type="email"
+                    maxlength="120"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="password">
+                    Şifre
+                </label>
+
+                <input
+                    class="form-control form-control-lg"
+                    id="password"
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <div class="form-text">
+                    En az 8 karakter kullanın.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="password_confirmation">
+                    Şifre tekrarı
+                </label>
+
+                <input
+                    class="form-control form-control-lg"
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    type="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100" type="submit">
+                Hesap Oluştur
+            </button>
+        </form>
+
+        <p class="text-center mt-4 mb-0">
+            Zaten hesabınız var mı?
+
+            <a href="{{ url_for('auth.login') }}">
+                Giriş yapın
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

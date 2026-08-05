@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Ürün Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <a
+                class="text-decoration-none"
+                href="{{ url_for('admin.dashboard') }}"
+            >
+                ← Admin paneline dön
+            </a>
+
+            <h1 class="fw-bold mt-3 mb-1">
+                Ürün Yönetimi
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Ürünleri, fiyatları ve stok miktarlarını yönetin.
+            </p>
+        </div>
+
+        <a
+            class="btn btn-primary"
+            href="{{ url_for('admin.add_product') }}"
+        >
+            + Yeni Ürün Ekle
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="GET" class="row g-2 mb-4">
+                <div class="col-lg-7">
+                    <input
+                        class="form-control"
+                        type="search"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="Ürün adı, SKU veya açıklama ara..."
+                    >
+                </div>
+
+                <div class="col-lg-3">
+                    <select class="form-select" name="category">
+                        <option value="">Tüm kategoriler</option>
+
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {% if selected_category == category.id %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 d-grid">
+                    <button class="btn btn-dark" type="submit">
+                        Filtrele
+                    </button>
+                </div>
+            </form>
+
+            {% if products %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ürün</th>
+                                <th>Kategori</th>
+                                <th>SKU</th>
+                                <th>Fiyat</th>
+                                <th>Stok</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlemler</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for product in products %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if product.image_url %}
+                                                <img
+                                                    class="admin-product-image"
+                                                    src="{{ product.image_url }}"
+                                                    alt="{{ product.name }}"
+                                                >
+                                            {% else %}
+                                                <div class="admin-product-placeholder">
+                                                    Ürün
+                                                </div>
+                                            {% endif %}
+
+                                            <div>
+                                                <strong>{{ product.name }}</strong>
+
+                                                {% if product.is_featured %}
+                                                    <span class="badge text-bg-warning ms-1">
+                                                        Öne Çıkan
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>{{ product.category.name }}</td>
+                                    <td>{{ product.sku }}</td>
+                                    <td>{{ product.formatted_price }}</td>
+
+                                    <td>
+                                        {% if product.stock == 0 %}
+                                            <span class="badge text-bg-danger">
+                                                Tükendi
+                                            </span>
+                                        {% elif product.stock <= 5 %}
+                                            <span class="badge text-bg-warning">
+                                                {{ product.stock }} adet
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-success">
+                                                {{ product.stock }} adet
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if product.is_active %}
+                                            <span class="badge text-bg-success">
+                                                Aktif
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">
+                                                Pasif
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap gap-2">
+                                            <a
+                                                class="btn btn-outline-primary btn-sm"
+                                                href="{{ url_for('admin.edit_product', product_id=product.id) }}"
+                                            >
+                                                Düzenle
+                                            </a>
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.toggle_product', product_id=product.id) }}"
+                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <button
+                                                    class="btn btn-outline-warning btn-sm"
+                                                    type="submit"
+                                                >
+                                                    Durum
+                                                </button>
+                                            </form>
+
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.delete_product', product_id=product.id) }}"
+                                                onsubmit="return confirm('Ürün silinsin mi?')"
+                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="{{ csrf_token() }}"
+                                                >
+
+                                                <button
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    type="submit"
+                                                >
+                                                    Sil
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-admin-state">
+                    <div class="empty-icon">📦</div>
+                    <h2 class="h5 fw-bold">Ürün bulunamadı</h2>
+
+                    <p class="text-secondary">
+                        İlk ürünü ekleyerek ürün kataloğunu oluşturabilirsiniz.
+                    </p>
+
+                    <a
+                        class="btn btn-primary"
+                        href="{{ url_for('admin.add_product') }}"
+                    >
+                        Yeni Ürün Ekle
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

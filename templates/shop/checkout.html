@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Teslimat ve Ödeme{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <a
+            class="text-decoration-none"
+            href="{{ url_for('cart.index') }}"
+        >
+            ← Sepete dön
+        </a>
+
+        <h1 class="fw-bold mt-3 mb-1">
+            Teslimat ve Ödeme
+        </h1>
+
+        <p class="text-secondary">
+            Siparişinizi tamamlamak için teslimat bilgilerini girin.
+        </p>
+    </div>
+
+    <form method="POST">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="checkout-section">
+                    <div class="checkout-heading">
+                        <span>1</span>
+
+                        <div>
+                            <h2>Teslimat Bilgileri</h2>
+                            <p>Siparişin gönderileceği adresi yazın.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="customer_name">
+                                Ad soyad *
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="customer_name"
+                                name="customer_name"
+                                type="text"
+                                maxlength="120"
+                                value="{{ current_user.full_name }}"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="customer_phone">
+                                Telefon *
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="customer_phone"
+                                name="customer_phone"
+                                type="tel"
+                                minlength="10"
+                                maxlength="20"
+                                placeholder="05xx xxx xx xx"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="shipping_city">
+                                Şehir *
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="shipping_city"
+                                name="shipping_city"
+                                type="text"
+                                maxlength="80"
+                                placeholder="İzmir"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="shipping_district">
+                                İlçe *
+                            </label>
+
+                            <input
+                                class="form-control"
+                                id="shipping_district"
+                                name="shipping_district"
+                                type="text"
+                                maxlength="80"
+                                placeholder="Torbalı"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="shipping_address">
+                                Açık adres *
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="shipping_address"
+                                name="shipping_address"
+                                rows="4"
+                                maxlength="500"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="customer_note">
+                                Sipariş notu
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="customer_note"
+                                name="customer_note"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Teslimatla ilgili eklemek istediğiniz not..."
+                            ></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkout-section mt-4">
+                    <div class="checkout-heading">
+                        <span>2</span>
+
+                        <div>
+                            <h2>Demo Ödeme</h2>
+
+                            <p>
+                                Bu proje gerçek bir ödeme işlemi gerçekleştirmez.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="demo-payment-box">
+                        <div class="demo-payment-icon">✓</div>
+
+                        <div>
+                            <strong>Güvenli demo ödeme</strong>
+
+                            <p>
+                                Kart bilgisi alınmaz ve herhangi bir ücret
+                                tahsil edilmez. Sipariş eğitim amacıyla
+                                ödenmiş kabul edilir.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input
+                            class="form-check-input"
+                            id="demo_payment_confirmed"
+                            name="demo_payment_confirmed"
+                            type="checkbox"
+                            required
+                        >
+
+                        <label
+                            class="form-check-label"
+                            for="demo_payment_confirmed"
+                        >
+                            Bunun gerçek bir ödeme olmadığını ve siparişin
+                            demo olarak oluşturulacağını onaylıyorum.
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <aside class="order-summary">
+                    <h2 class="h4 fw-bold mb-4">
+                        Sipariş Özeti
+                    </h2>
+
+                    <div class="checkout-products">
+                        {% for item in cart_items %}
+                            <div class="checkout-product">
+                                <div>
+                                    <strong>{{ item.product.name }}</strong>
+
+                                    <span>
+                                        {{ item.quantity }} adet
+                                    </span>
+                                </div>
+
+                                <strong>
+                                    {{ "%.2f"|format(item.line_total) }} TL
+                                </strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr>
+
+                    <div class="summary-row">
+                        <span>Ara toplam</span>
+                        <strong>{{ "%.2f"|format(subtotal) }} TL</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Kargo</span>
+
+                        {% if shipping_fee == 0 %}
+                            <strong class="text-success">
+                                Ücretsiz
+                            </strong>
+                        {% else %}
+                            <strong>
+                                {{ "%.2f"|format(shipping_fee) }} TL
+                            </strong>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <div class="summary-row total">
+                        <span>Toplam</span>
+
+                        <strong>
+                            {{ "%.2f"|format(total_amount) }} TL
+                        </strong>
+                    </div>
+
+                    <button
+                        class="btn btn-primary btn-lg w-100 mt-4"
+                        type="submit"
+                    >
+                        Siparişi Tamamla
+                    </button>
+
+                    <p class="checkout-security-note">
+                        Sipariş tamamlandığında ürün stokları otomatik
+                        olarak güncellenir.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

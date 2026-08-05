@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}Sipariş {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <a
+        class="text-decoration-none"
+        href="{{ url_for('admin.orders') }}"
+    >
+        ← Siparişlere dön
+    </a>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mt-4 mb-4">
+        <div>
+            <span class="admin-label">
+                SİPARİŞ DETAYI
+            </span>
+
+            <h1 class="fw-bold mt-2 mb-1">
+                {{ order.order_number }}
+            </h1>
+
+            <p class="text-secondary mb-0">
+                {{ order.created_at.strftime("%d.%m.%Y %H:%M") }}
+            </p>
+        </div>
+
+        <div>
+            {% if order.status == "pending" %}
+                <span class="order-status-badge warning">
+                    Yeni Sipariş
+                </span>
+            {% elif order.status == "processing" %}
+                <span class="order-status-badge info">
+                    Hazırlanıyor
+                </span>
+            {% elif order.status == "shipped" %}
+                <span class="order-status-badge primary">
+                    Kargoya Verildi
+                </span>
+            {% elif order.status == "delivered" %}
+                <span class="order-status-badge success">
+                    Teslim Edildi
+                </span>
+            {% elif order.status == "cancelled" %}
+                <span class="order-status-badge danger">
+                    İptal Edildi
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="checkout-section">
+                <h2 class="h4 fw-bold mb-4">
+                    Sipariş Ürünleri
+                </h2>
+
+                {% for item in order.items %}
+                    <div class="order-detail-item">
+                        <div>
+                            <strong>
+                                {{ item.product_name }}
+                            </strong>
+
+                            <span>
+                                SKU: {{ item.product_sku }}
+                            </span>
+                        </div>
+
+                        <div class="text-end">
+                            <span>
+                                {{ item.quantity }} ×
+                                {{ "%.2f"|format(item.unit_price) }} TL
+                            </span>
+
+                            <strong>
+                                {{ "%.2f"|format(item.line_total) }} TL
+                            </strong>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="checkout-section mt-4">
+                <h2 class="h4 fw-bold mb-3">
+                    Müşteri ve Teslimat Bilgileri
+                </h2>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <span class="detail-label">
+                            Müşteri
+                        </span>
+
+                        <strong class="d-block">
+                            {{ order.customer_name }}
+                        </strong>
+
+                        <span class="d-block text-secondary">
+                            {{ order.customer_email }}
+                        </span>
+
+                        <span class="d-block text-secondary">
+                            {{ order.customer_phone }}
+                        </span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <span class="detail-label">
+                            Teslimat adresi
+                        </span>
+
+                        <p class="mb-0">
+                            {{ order.shipping_address }}<br>
+                            {{ order.shipping_district }}/{{ order.shipping_city }}
+                        </p>
+                    </div>
+                </div>
+
+                {% if order.customer_note %}
+                    <div class="order-note mt-4">
+                        <strong>Müşteri notu:</strong>
+                        {{ order.customer_note }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="order-summary">
+                <h2 class="h4 fw-bold mb-4">
+                    Sipariş Özeti
+                </h2>
+
+                <div class="summary-row">
+                    <span>Ara toplam</span>
+
+                    <strong>
+                        {{ "%.2f"|format(order.subtotal) }} TL
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Kargo</span>
+
+                    {% if order.shipping_fee == 0 %}
+                        <strong class="text-success">
+                            Ücretsiz
+                        </strong>
+                    {% else %}
+                        <strong>
+                            {{ "%.2f"|format(order.shipping_fee) }} TL
+                        </strong>
+                    {% endif %}
+                </div>
+
+                <hr>
+
+                <div class="summary-row total">
+                    <span>Toplam</span>
+                    <strong>{{ order.formatted_total }}</strong>
+                </div>
+
+                <div class="payment-status">
+                    ✓ Demo ödeme tamamlandı
+                </div>
+
+                {% if available_statuses %}
+                    <form
+                        method="POST"
+                        action="{{ url_for('admin.update_order_status', order_id=order.id) }}"
+                        class="mt-4"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <label
+                            class="form-label"
+                            for="status"
+                        >
+                            Yeni sipariş durumu
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="status"
+                            name="status"
+                            required
+                        >
+                            <option value="">
+                                Durum seçin
+                            </option>
+
+                            {% for status_value, status_label in available_statuses %}
+                                <option value="{{ status_value }}">
+                                    {{ status_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <button
+                            class="btn btn-primary w-100 mt-3"
+                            type="submit"
+                        >
+                            Durumu Güncelle
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="final-order-state mt-4">
+                        Bu sipariş için başka durum değişikliği yapılamaz.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

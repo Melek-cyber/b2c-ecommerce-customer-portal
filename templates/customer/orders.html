@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Siparişlerim{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-1">
+            Siparişlerim
+        </h1>
+
+        <p class="text-secondary">
+            Geçmiş ve devam eden siparişlerinizi takip edin.
+        </p>
+    </div>
+
+    {% if orders %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Sipariş Numarası</th>
+                                <th>Tarih</th>
+                                <th>Ürün</th>
+                                <th>Tutar</th>
+                                <th>Durum</th>
+                                <th class="text-end">Detay</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ order.order_number }}</strong>
+                                    </td>
+
+                                    <td>
+                                        {{ order.created_at.strftime("%d.%m.%Y %H:%M") }}
+                                    </td>
+
+                                    <td>
+                                        {{ order.items|length }} ürün
+                                    </td>
+
+                                    <td>
+                                        {{ order.formatted_total }}
+                                    </td>
+
+                                    <td>
+                                        {% if order.status == "pending" %}
+                                            <span class="badge text-bg-warning">
+                                                Hazırlanıyor
+                                            </span>
+                                        {% elif order.status == "shipped" %}
+                                            <span class="badge text-bg-primary">
+                                                Kargoya Verildi
+                                            </span>
+                                        {% elif order.status == "delivered" %}
+                                            <span class="badge text-bg-success">
+                                                Teslim Edildi
+                                            </span>
+                                        {% elif order.status == "cancelled" %}
+                                            <span class="badge text-bg-danger">
+                                                İptal Edildi
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">
+                                                {{ order.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end">
+                                        <a
+                                            class="btn btn-outline-primary btn-sm"
+                                            href="{{ url_for('orders.order_detail', order_number=order.order_number) }}"
+                                        >
+                                            İncele
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="catalog-empty">
+            <div class="empty-icon">📋</div>
+
+            <h2 class="h4 fw-bold">
+                Henüz siparişiniz yok
+            </h2>
+
+            <p class="text-secondary">
+                Ürün kataloğunu inceleyerek ilk siparişinizi oluşturabilirsiniz.
+            </p>
+
+            <a
+                class="btn btn-primary"
+                href="{{ url_for('shop.index') }}"
+            >
+                Ürünleri Keşfet
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

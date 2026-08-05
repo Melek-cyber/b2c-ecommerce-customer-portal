@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa - NovaShop{% endblock %}
+
+{% block content %}
+<!-- HERO ALANI -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="hero-content">
+                    <span class="hero-badge">
+                        Yeni nesil alışveriş deneyimi
+                    </span>
+
+                    <h1 class="display-4 fw-bold mt-3">
+                        İhtiyacınız olan ürünler
+                        tek bir mağazada
+                    </h1>
+
+                    <p class="lead mt-3 mb-4">
+                        Elektronikten kişisel bakıma, ev ve ofis
+                        ürünlerinden aksesuarlara kadar özenle
+                        seçilmiş ürünleri keşfedin.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3">
+                        <a
+                            class="btn btn-primary btn-lg px-4"
+                            href="{{ url_for('shop.index') }}"
+                        >
+                            Ürünleri Keşfet
+                        </a>
+
+                        {% if not current_user.is_authenticated %}
+                            <a
+                                class="btn btn-outline-light btn-lg px-4"
+                                href="{{ url_for('auth.register') }}"
+                            >
+                                Ücretsiz Kayıt Ol
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-4 p-lg-5">
+                        <span class="badge text-bg-primary mb-3">
+                            NOVASHOP
+                        </span>
+
+                        <h2 class="h3 fw-bold">
+                            Güvenli ve kolay alışveriş
+                        </h2>
+
+                        <p class="text-secondary">
+                            Sepetinizi oluşturun, siparişinizi tamamlayın
+                            ve tüm siparişlerinizi hesabınızdan takip edin.
+                        </p>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="fs-3 mb-2">🔒</div>
+
+                                    <strong>Güvenli</strong>
+
+                                    <div class="small text-secondary">
+                                        Korumalı kullanıcı işlemleri
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="fs-3 mb-2">⚡</div>
+
+                                    <strong>Hızlı</strong>
+
+                                    <div class="small text-secondary">
+                                        Kolay sipariş oluşturma
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="fs-3 mb-2">📦</div>
+
+                                    <strong>Takip</strong>
+
+                                    <div class="small text-secondary">
+                                        Güncel sipariş durumu
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <div class="fs-3 mb-2">🛒</div>
+
+                                    <strong>Kolay</strong>
+
+                                    <div class="small text-secondary">
+                                        Oturum bazlı sepet sistemi
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- KATEGORİLER -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-primary fw-bold">
+                    KATEGORİLER
+                </span>
+
+                <h2 class="fw-bold mt-2 mb-1">
+                    İlginizi çeken kategoriyi seçin
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Ürünleri kategorilere göre hızlıca inceleyin.
+                </p>
+            </div>
+
+            <a
+                class="btn btn-outline-primary"
+                href="{{ url_for('shop.index') }}"
+            >
+                Tüm Ürünleri Gör
+            </a>
+        </div>
+
+        {% if categories %}
+            <div class="row g-4">
+                {% for category in categories %}
+                    <div class="col-sm-6 col-lg-3">
+                        <a
+                            class="text-decoration-none text-dark"
+                            href="{{ url_for(
+                                'shop.index',
+                                category=category.id
+                            ) }}"
+                        >
+                            <div class="card border-0 shadow-sm h-100">
+                                <div class="card-body p-4">
+                                    <div class="fs-2 mb-3">
+                                        {% if category.name == "Elektronik" %}
+                                            💻
+                                        {% elif category.name == "Aksesuar" %}
+                                            🎧
+                                        {% elif category.name == "Ev ve Ofis" %}
+                                            🏠
+                                        {% elif category.name == "Kişisel Bakım" %}
+                                            ✨
+                                        {% else %}
+                                            🛍️
+                                        {% endif %}
+                                    </div>
+
+                                    <h3 class="h5 fw-bold">
+                                        {{ category.name }}
+                                    </h3>
+
+                                    <p class="small text-secondary mb-3">
+                                        {% if category.description %}
+                                            {{ category.description }}
+                                        {% else %}
+                                            Bu kategorideki ürünleri inceleyin.
+                                        {% endif %}
+                                    </p>
+
+                                    <span class="text-primary fw-semibold">
+                                        Ürünleri incele →
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-light border">
+                Henüz aktif kategori bulunmuyor.
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ÖNE ÇIKAN ÜRÜNLER -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="text-primary fw-bold">
+                    ÖNE ÇIKANLAR
+                </span>
+
+                <h2 class="fw-bold mt-2 mb-1">
+                    Popüler ürünler
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Mağazanın öne çıkan ürünlerini keşfedin.
+                </p>
+            </div>
+
+            <a
+                class="btn btn-primary"
+                href="{{ url_for('shop.index') }}"
+            >
+                Alışverişe Başla
+            </a>
+        </div>
+
+        {% if featured_products %}
+            <div class="row g-4">
+                {% for product in featured_products %}
+                    <div class="col-sm-6 col-lg-4 col-xl-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="position-relative">
+                                {% if product.image_url %}
+                                    <img
+                                        src="{{ product.image_url }}"
+                                        class="card-img-top"
+                                        alt="{{ product.name }}"
+                                        style="
+                                            height: 220px;
+                                            object-fit: cover;
+                                        "
+                                    >
+                                {% else %}
+                                    <div
+                                        class="d-flex align-items-center justify-content-center bg-secondary-subtle"
+                                        style="height: 220px;"
+                                    >
+                                        <span class="display-5">
+                                            🛍️
+                                        </span>
+                                    </div>
+                                {% endif %}
+
+                                {% if product.is_featured %}
+                                    <span
+                                        class="badge text-bg-warning position-absolute top-0 start-0 m-3"
+                                    >
+                                        Öne Çıkan
+                                    </span>
+                                {% endif %}
+
+                                {% if product.stock == 0 %}
+                                    <span
+                                        class="badge text-bg-danger position-absolute top-0 end-0 m-3"
+                                    >
+                                        Tükendi
+                                    </span>
+                                {% elif product.stock <= 5 %}
+                                    <span
+                                        class="badge text-bg-warning position-absolute top-0 end-0 m-3"
+                                    >
+                                        Son {{ product.stock }} ürün
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="card-body d-flex flex-column p-4">
+                                <div class="small text-primary fw-semibold mb-2">
+                                    {% if product.category %}
+                                        {{ product.category.name }}
+                                    {% else %}
+                                        Kategorisiz
+                                    {% endif %}
+                                </div>
+
+                                <h3 class="h5 fw-bold">
+                                    {{ product.name }}
+                                </h3>
+
+                                <p class="small text-secondary">
+                                    {{ product.description | truncate(85) }}
+                                </p>
+
+                                <div class="mt-auto">
+                                    <div class="fs-5 fw-bold mb-3">
+                                        {{ product.formatted_price }}
+                                    </div>
+
+                                    <a
+                                        class="btn btn-outline-primary w-100"
+                                        href="{{ url_for(
+                                            'shop.product_detail',
+                                            slug=product.slug
+                                        ) }}"
+                                    >
+                                        Ürünü İncele
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center bg-white rounded-4 shadow-sm p-5">
+                <div class="display-4 mb-3">🛍️</div>
+
+                <h3 class="h4 fw-bold">
+                    Henüz ürün bulunmuyor
+                </h3>
+
+                <p class="text-secondary">
+                    Ürünler eklendiğinde burada görüntülenecektir.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ALIŞVERİŞ ÇAĞRISI -->
+<section class="py-5">
+    <div class="container">
+        <div class="card border-0 bg-dark text-white shadow">
+            <div class="card-body p-4 p-lg-5">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge text-bg-warning mb-3">
+                            NOVASHOP AVANTAJI
+                        </span>
+
+                        <h2 class="fw-bold">
+                            Alışverişe hemen başlayın
+                        </h2>
+
+                        <p class="text-white-50 mb-0">
+                            Dinamik filtreleme sayesinde aradığınız ürünü
+                            kolayca bulun ve sepetinizi hızlıca oluşturun.
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4 text-lg-end">
+                        <a
+                            class="btn btn-warning btn-lg px-4"
+                            href="{{ url_for('shop.index') }}"
+                        >
+                            Ürünleri Keşfet
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

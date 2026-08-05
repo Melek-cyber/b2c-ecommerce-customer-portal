@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Sipariş Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <a
+            class="text-decoration-none"
+            href="{{ url_for('admin.dashboard') }}"
+        >
+            ← Admin paneline dön
+        </a>
+
+        <h1 class="fw-bold mt-3 mb-1">
+            Sipariş Yönetimi
+        </h1>
+
+        <p class="text-secondary mb-0">
+            Müşteri siparişlerini görüntüleyin, arayın ve durumlarına göre
+            filtreleyin.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="GET" class="row g-2 mb-4">
+                <div class="col-lg-7">
+                    <input
+                        class="form-control"
+                        name="search"
+                        type="search"
+                        value="{{ search }}"
+                        placeholder="Sipariş numarası, müşteri veya e-posta ara..."
+                    >
+                </div>
+
+                <div class="col-lg-3">
+                    <select class="form-select" name="status">
+                        <option value="">Tüm durumlar</option>
+
+                        <option
+                            value="pending"
+                            {% if status_filter == "pending" %}selected{% endif %}
+                        >
+                            Yeni Sipariş
+                        </option>
+
+                        <option
+                            value="processing"
+                            {% if status_filter == "processing" %}selected{% endif %}
+                        >
+                            Hazırlanıyor
+                        </option>
+
+                        <option
+                            value="shipped"
+                            {% if status_filter == "shipped" %}selected{% endif %}
+                        >
+                            Kargoya Verildi
+                        </option>
+
+                        <option
+                            value="delivered"
+                            {% if status_filter == "delivered" %}selected{% endif %}
+                        >
+                            Teslim Edildi
+                        </option>
+
+                        <option
+                            value="cancelled"
+                            {% if status_filter == "cancelled" %}selected{% endif %}
+                        >
+                            İptal Edildi
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-2 d-grid">
+                    <button class="btn btn-dark" type="submit">
+                        Filtrele
+                    </button>
+                </div>
+            </form>
+
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Sipariş</th>
+                                <th>Müşteri</th>
+                                <th>Tarih</th>
+                                <th>Ürün</th>
+                                <th>Tutar</th>
+                                <th>Durum</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            {{ order.order_number }}
+                                        </strong>
+
+                                        <div class="small text-secondary">
+                                            Demo ödeme
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ order.customer_name }}
+                                        </strong>
+
+                                        <div class="small text-secondary">
+                                            {{ order.customer_email }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ order.created_at.strftime("%d.%m.%Y") }}
+
+                                        <div class="small text-secondary">
+                                            {{ order.created_at.strftime("%H:%M") }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ order.items|length }} ürün
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ order.formatted_total }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {% if order.status == "pending" %}
+                                            <span class="badge text-bg-warning">
+                                                Yeni Sipariş
+                                            </span>
+                                        {% elif order.status == "processing" %}
+                                            <span class="badge text-bg-info">
+                                                Hazırlanıyor
+                                            </span>
+                                        {% elif order.status == "shipped" %}
+                                            <span class="badge text-bg-primary">
+                                                Kargoya Verildi
+                                            </span>
+                                        {% elif order.status == "delivered" %}
+                                            <span class="badge text-bg-success">
+                                                Teslim Edildi
+                                            </span>
+                                        {% elif order.status == "cancelled" %}
+                                            <span class="badge text-bg-danger">
+                                                İptal Edildi
+                                            </span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">
+                                                {{ order.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-end">
+                                        <a
+                                            class="btn btn-outline-primary btn-sm"
+                                            href="{{ url_for('admin.order_detail', order_id=order.id) }}"
+                                        >
+                                            Siparişi İncele
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-admin-state">
+                    <div class="empty-icon">
+                        📋
+                    </div>
+
+                    <h2 class="h5 fw-bold">
+                        Sipariş bulunamadı
+                    </h2>
+
+                    <p class="text-secondary mb-0">
+                        Seçilen ölçütlere ait müşteri siparişi bulunmuyor.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

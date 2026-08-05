@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <a
+            class="text-decoration-none"
+            href="{{ url_for('admin.products') }}"
+        >
+            ← Ürünlere dön
+        </a>
+
+        <h1 class="fw-bold mt-3 mb-1">
+            {{ page_title }}
+        </h1>
+
+        <p class="text-secondary">
+            Ürünün katalog ve stok bilgilerini eksiksiz girin.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <form method="POST">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="row g-4">
+                    <div class="col-md-8">
+                        <label class="form-label" for="name">
+                            Ürün adı *
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="name"
+                            name="name"
+                            type="text"
+                            maxlength="160"
+                            value="{{ product.name if product else '' }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label" for="sku">
+                            SKU kodu *
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="sku"
+                            name="sku"
+                            type="text"
+                            maxlength="50"
+                            value="{{ product.sku if product else '' }}"
+                            placeholder="ELK-001"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="category_id">
+                            Kategori *
+                        </label>
+
+                        <select
+                            class="form-select"
+                            id="category_id"
+                            name="category_id"
+                            required
+                        >
+                            <option value="">Kategori seçin</option>
+
+                            {% for category in categories %}
+                                <option
+                                    value="{{ category.id }}"
+                                    {% if product and product.category_id == category.id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ category.name }}
+
+                                    {% if not category.is_active %}
+                                        (Pasif)
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="price">
+                            Fiyat *
+                        </label>
+
+                        <div class="input-group">
+                            <input
+                                class="form-control"
+                                id="price"
+                                name="price"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                value="{{ product.price if product else '' }}"
+                                required
+                            >
+
+                            <span class="input-group-text">TL</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label" for="stock">
+                            Stok *
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="stock"
+                            name="stock"
+                            type="number"
+                            min="0"
+                            value="{{ product.stock if product else 0 }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="description">
+                            Ürün açıklaması *
+                        </label>
+
+                        <textarea
+                            class="form-control"
+                            id="description"
+                            name="description"
+                            rows="5"
+                            maxlength="2000"
+                            required
+                        >{{ product.description if product else '' }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="image_url">
+                            Ürün görseli bağlantısı
+                        </label>
+
+                        <input
+                            class="form-control"
+                            id="image_url"
+                            name="image_url"
+                            type="url"
+                            maxlength="500"
+                            value="{{ product.image_url if product and product.image_url else '' }}"
+                            placeholder="https://..."
+                        >
+
+                        <div class="form-text">
+                            Ürün görselinin doğrudan bağlantısını yazabilirsiniz.
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                id="is_featured"
+                                name="is_featured"
+                                type="checkbox"
+                                {% if product and product.is_featured %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <label class="form-check-label" for="is_featured">
+                                Ürünü ana sayfada öne çıkar
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a
+                        class="btn btn-outline-secondary"
+                        href="{{ url_for('admin.products') }}"
+                    >
+                        İptal
+                    </a>
+
+                    <button class="btn btn-primary" type="submit">
+                        Ürünü Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

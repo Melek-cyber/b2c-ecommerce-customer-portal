@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Alışveriş Sepeti{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">
+                Alışveriş Sepeti
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Sepetinizdeki ürünleri ve miktarlarını kontrol edin.
+            </p>
+        </div>
+
+        <a
+            class="btn btn-outline-primary"
+            href="{{ url_for('shop.index') }}"
+        >
+            Alışverişe Devam Et
+        </a>
+    </div>
+
+    {% if cart_items %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        {% for item in cart_items %}
+                            <div class="cart-item">
+                                {% if item.product.image_url %}
+                                    <img
+                                        class="cart-item-image"
+                                        src="{{ item.product.image_url }}"
+                                        alt="{{ item.product.name }}"
+                                    >
+                                {% else %}
+                                    <div class="cart-item-placeholder">
+                                        📦
+                                    </div>
+                                {% endif %}
+
+                                <div class="cart-item-information">
+                                    <span class="product-category">
+                                        {{ item.product.category.name }}
+                                    </span>
+
+                                    <h2 class="h5 fw-bold mt-1">
+                                        <a
+                                            class="text-dark text-decoration-none"
+                                            href="{{ url_for('shop.product_detail', slug=item.product.slug) }}"
+                                        >
+                                            {{ item.product.name }}
+                                        </a>
+                                    </h2>
+
+                                    <p class="text-secondary mb-0">
+                                        Birim fiyat:
+                                        {{ item.product.formatted_price }}
+                                    </p>
+                                </div>
+
+                                <div class="cart-actions">
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('cart.update', product_id=item.product.id) }}"
+                                        class="d-flex gap-2"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <input
+                                            class="form-control quantity-input"
+                                            name="quantity"
+                                            type="number"
+                                            min="1"
+                                            max="{{ item.product.stock }}"
+                                            value="{{ item.quantity }}"
+                                            required
+                                        >
+
+                                        <button
+                                            class="btn btn-outline-primary"
+                                            type="submit"
+                                        >
+                                            Güncelle
+                                        </button>
+                                    </form>
+
+                                    <strong class="cart-line-total">
+                                        {{ "%.2f"|format(item.line_total) }} TL
+                                    </strong>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('cart.remove', product_id=item.product.id) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            class="btn btn-link text-danger p-0"
+                                            type="submit"
+                                        >
+                                            Sepetten Kaldır
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('cart.clear') }}"
+                            class="mt-4"
+                            onsubmit="return confirm('Sepet tamamen temizlensin mi?')"
+                        >
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <button
+                                class="btn btn-outline-danger"
+                                type="submit"
+                            >
+                                Sepeti Temizle
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <h2 class="h4 fw-bold mb-4">
+                        Sipariş Özeti
+                    </h2>
+
+                    <div class="summary-row">
+                        <span>Ara toplam</span>
+                        <strong>{{ "%.2f"|format(subtotal) }} TL</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Kargo</span>
+                        <span>Ödeme adımında hesaplanır</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="summary-row total">
+                        <span>Toplam</span>
+                        <strong>{{ "%.2f"|format(subtotal) }} TL</strong>
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                        <a
+    class="btn btn-primary btn-lg w-100 mt-4"
+    href="{{ url_for('orders.checkout') }}"
+>
+    Teslimat ve Ödemeye Geç
+</a>
+                    {% else %}
+                        <a
+                            class="btn btn-primary btn-lg w-100 mt-4"
+                            href="{{ url_for('auth.login') }}"
+                        >
+                            Giriş Yap ve Devam Et
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="catalog-empty">
+            <div class="empty-icon">🛒</div>
+            <h2 class="h4 fw-bold">Sepetiniz boş</h2>
+
+            <p class="text-secondary">
+                Ürün kataloğunu inceleyerek alışverişe başlayabilirsiniz.
+            </p>
+
+            <a
+                class="btn btn-primary"
+                href="{{ url_for('shop.index') }}"
+            >
+                Ürünleri Keşfet
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

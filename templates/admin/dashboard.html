@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Paneli{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="admin-label">
+                YÖNETİM MERKEZİ
+            </span>
+
+            <h1 class="fw-bold mt-2 mb-1">
+                Admin Dashboard
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Mağazanın ürün, müşteri, sipariş ve gelir durumunu takip edin.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a
+                class="btn btn-outline-primary"
+                href="{{ url_for('admin.categories') }}"
+            >
+                Kategoriler
+            </a>
+
+            <a
+                class="btn btn-primary"
+                href="{{ url_for('admin.products') }}"
+            >
+                Ürünleri Yönet
+            </a>
+
+            <a
+                class="btn btn-dark"
+                href="{{ url_for('admin.orders') }}"
+            >
+                Siparişleri Yönet
+            </a>
+        </div>
+    </div>
+
+    <!-- İSTATİSTİK KARTLARI -->
+    <div class="row g-4">
+        <div class="col-md-6 col-xl">
+            <div class="admin-stat">
+                <span>Toplam Ürün</span>
+                <strong>
+                    {{ statistics.product_count }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl">
+            <div class="admin-stat">
+                <span>Aktif Ürün</span>
+                <strong>
+                    {{ statistics.active_product_count }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl">
+            <div class="admin-stat">
+                <span>Müşteri</span>
+                <strong>
+                    {{ statistics.customer_count }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl">
+            <div class="admin-stat">
+                <span>Sipariş</span>
+                <strong>
+                    {{ statistics.order_count }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl">
+            <div class="admin-stat accent">
+                <span>Toplam Gelir</span>
+
+                <strong>
+                    {{ "%.2f"|format(statistics.total_revenue) }} TL
+                </strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRAFİKLER -->
+    <div class="row g-4 mt-1">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-1">
+                        Son 6 Aylık Satış Geliri
+                    </h2>
+
+                    <p class="small text-secondary mb-4">
+                        İptal edilmeyen siparişlerden elde edilen aylık gelirler.
+                    </p>
+
+                    <div style="height: 320px;">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-1">
+                        Sipariş Durumları
+                    </h2>
+
+                    <p class="small text-secondary mb-4">
+                        Siparişlerin güncel durumlara göre dağılımı.
+                    </p>
+
+                    {% if status_values %}
+                        <div style="height: 320px;">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    {% else %}
+                        <div class="dashboard-empty">
+                            <span>📊</span>
+
+                            <p class="mb-0">
+                                Grafik için henüz sipariş bulunmuyor.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLOLAR -->
+    <div class="row g-4 mt-1">
+        <!-- DÜŞÜK STOKLU ÜRÜNLER -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">
+                            Düşük Stoklu Ürünler
+                        </h2>
+
+                        <a
+                            class="small text-decoration-none"
+                            href="{{ url_for('admin.products') }}"
+                        >
+                            Tüm ürünler
+                        </a>
+                    </div>
+
+                    {% if low_stock_products %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Ürün</th>
+                                        <th>SKU</th>
+                                        <th>Stok</th>
+                                        <th class="text-end">
+                                            İşlem
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for product in low_stock_products %}
+                                        <tr>
+                                            <td>
+                                                <strong>
+                                                    {{ product.name }}
+                                                </strong>
+
+                                                <div class="small text-secondary">
+                                                    {% if product.category %}
+                                                        {{ product.category.name }}
+                                                    {% else %}
+                                                        Kategorisiz
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                {{ product.sku }}
+                                            </td>
+
+                                            <td>
+                                                {% if product.stock == 0 %}
+                                                    <span class="badge text-bg-danger">
+                                                        Tükendi
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge text-bg-warning">
+                                                        {{ product.stock }} adet
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <td class="text-end">
+                                                <a
+                                                    class="btn btn-outline-primary btn-sm"
+                                                    href="{{ url_for(
+                                                        'admin.edit_product',
+                                                        product_id=product.id
+                                                    ) }}"
+                                                >
+                                                    Düzenle
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="dashboard-empty">
+                            <span>✓</span>
+
+                            <p class="mb-0">
+                                Düşük stoklu ürün bulunmuyor.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- SON SİPARİŞLER -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">
+                            Son Siparişler
+                        </h2>
+
+                        <a
+                            class="small text-decoration-none"
+                            href="{{ url_for('admin.orders') }}"
+                        >
+                            Tüm siparişler
+                        </a>
+                    </div>
+
+                    {% if recent_orders %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Sipariş</th>
+                                        <th>Müşteri</th>
+                                        <th>Tutar</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                        <tr>
+                                            <td>
+                                                <a
+                                                    class="fw-bold text-decoration-none"
+                                                    href="{{ url_for(
+                                                        'admin.order_detail',
+                                                        order_id=order.id
+                                                    ) }}"
+                                                >
+                                                    {{ order.order_number }}
+                                                </a>
+                                            </td>
+
+                                            <td>
+                                                {{ order.customer_name }}
+                                            </td>
+
+                                            <td>
+                                                {{ order.formatted_total }}
+                                            </td>
+
+                                            <td>
+                                                {% if order.status == "pending" %}
+                                                    <span class="badge text-bg-warning">
+                                                        Yeni
+                                                    </span>
+
+                                                {% elif order.status == "processing" %}
+                                                    <span class="badge text-bg-info">
+                                                        Hazırlanıyor
+                                                    </span>
+
+                                                {% elif order.status == "shipped" %}
+                                                    <span class="badge text-bg-primary">
+                                                        Kargoda
+                                                    </span>
+
+                                                {% elif order.status == "delivered" %}
+                                                    <span class="badge text-bg-success">
+                                                        Teslim Edildi
+                                                    </span>
+
+                                                {% elif order.status == "cancelled" %}
+                                                    <span class="badge text-bg-danger">
+                                                        İptal
+                                                    </span>
+
+                                                {% else %}
+                                                    <span class="badge text-bg-secondary">
+                                                        Bilinmiyor
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="dashboard-empty">
+                            <span>📋</span>
+
+                            <p class="mb-0">
+                                Henüz sipariş oluşturulmadı.
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JINJA VERİLERİNİ JAVASCRIPT'E GÜVENLİ AKTARMA -->
+    <div
+        id="dashboardChartData"
+        data-sales-labels='{{ sales_labels | tojson | forceescape }}'
+        data-sales-values='{{ sales_values | tojson | forceescape }}'
+        data-status-labels='{{ status_labels | tojson | forceescape }}'
+        data-status-values='{{ status_values | tojson | forceescape }}'
+        hidden
+    ></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const chartDataElement =
+                document.getElementById("dashboardChartData");
+
+            if (!chartDataElement) {
+                return;
+            }
+
+            let salesLabels = [];
+            let salesValues = [];
+            let statusLabels = [];
+            let statusValues = [];
+
+            try {
+                salesLabels = JSON.parse(
+                    chartDataElement.dataset.salesLabels || "[]"
+                );
+
+                salesValues = JSON.parse(
+                    chartDataElement.dataset.salesValues || "[]"
+                );
+
+                statusLabels = JSON.parse(
+                    chartDataElement.dataset.statusLabels || "[]"
+                );
+
+                statusValues = JSON.parse(
+                    chartDataElement.dataset.statusValues || "[]"
+                );
+            } catch (error) {
+                console.error(
+                    "Dashboard grafik verileri okunamadı:",
+                    error
+                );
+
+                return;
+            }
+
+            const salesCanvas =
+                document.getElementById("salesChart");
+
+            if (salesCanvas) {
+                new Chart(salesCanvas, {
+                    type: "line",
+
+                    data: {
+                        labels: salesLabels,
+
+                        datasets: [
+                            {
+                                label: "Satış Geliri (TL)",
+                                data: salesValues,
+                                borderColor: "#4f46e5",
+                                backgroundColor:
+                                    "rgba(79, 70, 229, 0.15)",
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 3,
+                                pointRadius: 4,
+                                pointBackgroundColor: "#4f46e5"
+                            }
+                        ]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    callback: function (value) {
+                                        return value + " TL";
+                                    }
+                                }
+                            }
+                        },
+
+                        plugins: {
+                            legend: {
+                                display: true
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const value =
+                                            Number(context.parsed.y);
+
+                                        return (
+                                            "Gelir: " +
+                                            value.toFixed(2) +
+                                            " TL"
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const statusCanvas =
+                document.getElementById("statusChart");
+
+            if (statusCanvas && statusValues.length > 0) {
+                new Chart(statusCanvas, {
+                    type: "doughnut",
+
+                    data: {
+                        labels: statusLabels,
+
+                        datasets: [
+                            {
+                                data: statusValues,
+
+                                backgroundColor: [
+                                    "#f59e0b",
+                                    "#06b6d4",
+                                    "#3b82f6",
+                                    "#22c55e",
+                                    "#ef4444"
+                                ],
+
+                                borderWidth: 0
+                            }
+                        ]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "65%",
+
+                        plugins: {
+                            legend: {
+                                position: "bottom"
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}
